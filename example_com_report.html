@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Scan Report — example.com</title>
+<style>
+  :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#7dd3fc}
+  body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial; background:linear-gradient(180deg,#071029 0%, #081226 100%); color:#e6eef6; margin:0; padding:32px;}
+  .container{max-width:980px;margin:0 auto;}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .logo{width:56px;height:56px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#0ea5a4,#2563eb);font-weight:700;color:#04283a}
+  h1{font-size:20px;margin:0}
+  p.lead{color:var(--muted);margin:4px 0 18px}
+  .card{background:rgba(255,255,255,0.02);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);margin-bottom:14px}
+  .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+  th{color:var(--muted);font-weight:600}
+  .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(125,211,252,0.08);color:var(--accent);font-weight:600;font-size:13px}
+  .missing{color:#ffb4b4}
+  .ok{color:#b6f0c1}
+  footer{color:var(--muted);font-size:13px;margin-top:18px}
+  .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;color:var(--muted);cursor:pointer}
+  pre{background:#021226;padding:12px;border-radius:8px;overflow:auto;font-size:13px;color:#cfeffb}
+  @media (max-width:600px){body{padding:16px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">WS</div>
+    <div>
+      <h1>Scan Report — <span style="color:var(--accent)">example.com</span></h1>
+      <p class="lead">Non-exploitative security posture scan — fetching headers, cookies, and forms. For authorized testing only.</p>
+      <div class="meta"><div class="badge">Automated Recon</div><div>Scanned at: <strong>2025-09-25T12:00:00Z</strong></div><div>Status: <strong>200 OK</strong></div></div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h3>Server & Fingerprint</h3>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div><strong>Server header:</strong> ECS (dcb/7EC1)</div>
+      <div><strong>X-Powered-By:</strong> -</div>
+      <div><strong>IP:</strong> 93.184.216.34</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Missing Security Headers</h3>
+    <p class="muted">These headers are recommended to improve resilience against common web attacks.</p>
+    <table>
+      <thead><tr><th>Header</th><th>Status</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td>Content-Security-Policy</td><td class="missing">Missing</td><td>Define a strict CSP to reduce XSS risk.</td></tr>
+        <tr><td>Strict-Transport-Security</td><td class="missing">Missing</td><td>Enable HSTS for HTTPS-only access.</td></tr>
+        <tr><td>X-Frame-Options</td><td class="missing">Missing</td><td>Set to DENY or SAMEORIGIN to prevent clickjacking.</td></tr>
+        <tr><td>X-Content-Type-Options</td><td class="ok">Present</td><td>Already set to nosniff (good).</td></tr>
+        <tr><td>Referrer-Policy</td><td class="missing">Missing</td><td>Set to no-referrer or strict-origin-when-cross-origin.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h3>Forms Detected</h3>
+    <p>Found <strong>1</strong> form(s) on scanned pages.</p>
+    <table>
+      <thead><tr><th>Form action</th><th>Method</th><th>Inputs</th></tr></thead>
+      <tbody>
+        <tr><td><code>/login</code></td><td>post</td><td>username, password, remember_me</td></tr>
+      </tbody>
+    </table>
+    <details style="margin-top:10px"><summary style="cursor:pointer">View source snippet</summary>
+      <pre>&lt;form action="/login" method="post"&gt;
+  &lt;input name="username"&gt;
+  &lt;input name="password" type="password"&gt;
+&lt;/form&gt;</pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <h3>Cookies</h3>
+    <p>Cookies accessible via the HTTP client used by the scanner.</p>
+    <table>
+      <thead><tr><th>Name</th><th>Value (truncated)</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>PHPSESSID</td><td>1234567890abcdef</td><td>Session cookie — cannot verify Secure/HttpOnly flags via this client.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h3>Summary & Next Steps</h3>
+    <ul>
+      <li>Several recommended security headers are missing — prioritize CSP and HSTS.</li>
+      <li>Review forms for proper server-side validation and output encoding to prevent XSS.</li>
+      <li>Use a browser-based inspection or proxy to verify cookie flags (Secure, HttpOnly, SameSite).</li>
+    </ul>
+    <div class="actions">
+      <button class="btn" onclick="downloadReport()">Download HTML</button>
+      <button class="btn" onclick="downloadJSON()">Download JSON</button>
+      <button class="btn" onclick="window.print()">Print Report</button>
+    </div>
+  </section>
+
+  <footer>
+    <div>Generated by Web Recon & Security Posture Scanner — demo output. Use only on authorized targets.</div>
+  </footer>
+</div>
+
+<script>
+function downloadReport(){
+  const content = document.documentElement.outerHTML;
+  const blob = new Blob([content], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'example_com_report.html';
+  a.click();
+}
+function downloadJSON(){
+  const data = {
+    url: "https://example.com",
+    scanned_at: "2025-09-25T12:00:00Z",
+    status: 200,
+    server: "ECS (dcb/7EC1)",
+    missing_headers: ["Content-Security-Policy","Strict-Transport-Security","X-Frame-Options","Referrer-Policy"],
+    forms: [{"action":"/login","method":"post","inputs":["username","password","remember_me"]}],
+    cookies: {"PHPSESSID":"1234567890abcdef"}
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'example_com_report.json';
+  a.click();
+}
+</script>
+</body>
+</html>
